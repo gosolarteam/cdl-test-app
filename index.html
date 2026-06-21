@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Illinois CDL Test Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f1b2d;
+    --navy-2:#16263d;
+    --gold:#f5a623;
+    --gold-dark:#d8901a;
+    --white:#ffffff;
+    --muted:#9fb0c3;
+    --green:#2ecc71;
+    --green-bg:#143a2a;
+    --red:#e74c3c;
+    --red-bg:#3a1717;
+    --line:#26384f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--navy);
+    color:var(--white);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+  .badge{
+    width:42px;height:42px;border-radius:10px;flex:none;
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:var(--navy);font-size:18px;
+  }
+  h1{font-size:30px;font-weight:800;letter-spacing:-.5px;text-align:center}
+  .subtitle{text-align:center;color:var(--muted);margin:6px 0 28px;font-size:15px}
+
+  /* ---------- Home ---------- */
+  .tests{display:flex;flex-direction:column;gap:16px}
+  .test-btn{
+    width:100%;text-align:left;cursor:pointer;
+    background:var(--navy-2);border:1px solid var(--line);
+    border-radius:14px;padding:20px 22px;color:var(--white);
+    transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+  }
+  .test-btn:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+  .test-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .test-name{font-size:20px;font-weight:700;margin-bottom:4px}
+  .test-meta{color:var(--muted);font-size:14px}
+  .test-meta b{color:var(--gold);font-weight:600}
+  .chev{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:18px}
+  .home-note{margin-top:26px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+
+  /* ---------- Test screen ---------- */
+  .test-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+  .qcount{font-size:14px;color:var(--muted);font-weight:600}
+  .qcount b{color:var(--white)}
+  .timer{
+    font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;
+    background:var(--navy-2);border:1px solid var(--line);border-radius:10px;
+    padding:7px 14px;color:var(--gold);
+  }
+  .timer.warn{color:var(--red);border-color:var(--red)}
+  .progress{height:6px;background:var(--navy-2);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .progress > div{height:100%;background:var(--gold);width:0;transition:width .25s ease}
+  .question{font-size:21px;font-weight:600;margin-bottom:22px;line-height:1.45}
+  .choices{display:flex;flex-direction:column;gap:12px}
+  .choice{
+    width:100%;text-align:left;cursor:pointer;
+    background:var(--navy-2);border:1.5px solid var(--line);
+    border-radius:12px;padding:16px 18px;color:var(--white);font-size:16px;
+    display:flex;gap:13px;align-items:flex-start;transition:border-color .12s,background .12s;
+  }
+  .choice:hover:not(:disabled){border-color:var(--gold)}
+  .choice:disabled{cursor:default}
+  .choice .letter{
+    flex:none;width:26px;height:26px;border-radius:7px;background:var(--navy);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;color:var(--gold);margin-top:1px;
+  }
+  .choice.correct{background:var(--green-bg);border-color:var(--green)}
+  .choice.correct .letter{background:var(--green);color:#06371f;border-color:var(--green)}
+  .choice.wrong{background:var(--red-bg);border-color:var(--red)}
+  .choice.wrong .letter{background:var(--red);color:#3a0d0d;border-color:var(--red)}
+  .explain{
+    margin-top:18px;background:var(--navy-2);border-left:4px solid var(--gold);
+    border-radius:8px;padding:14px 16px;font-size:15px;color:#e7eef6;display:none;
+  }
+  .explain.show{display:block}
+  .explain .lead{color:var(--gold);font-weight:700;margin-right:6px}
+  .nextwrap{margin-top:24px;display:none;justify-content:flex-end}
+  .nextwrap.show{display:flex}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    cursor:pointer;border:none;border-radius:11px;font-weight:700;font-size:16px;
+    font-family:inherit;padding:14px 26px;transition:transform .1s,filter .12s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--navy)}
+  .btn-gold:hover{filter:brightness(1.06)}
+  .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--white)}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* ---------- Results ---------- */
+  .result-card{background:var(--navy-2);border:1px solid var(--line);border-radius:16px;padding:30px 26px;text-align:center;margin-bottom:24px}
+  .verdict{font-size:40px;font-weight:800;letter-spacing:1px;margin-bottom:6px}
+  .verdict.pass{color:var(--green)}
+  .verdict.fail{color:var(--red)}
+  .score-big{font-size:54px;font-weight:800;line-height:1;margin:10px 0 2px}
+  .score-pct{font-size:19px;color:var(--muted);font-weight:600}
+  .pass-line{margin-top:14px;font-size:14px;color:var(--muted)}
+  .review-h{font-size:18px;font-weight:700;margin:6px 0 14px}
+  .review-item{background:var(--navy-2);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:15px 17px;margin-bottom:13px}
+  .review-q{font-weight:600;margin-bottom:10px}
+  .review-line{font-size:14.5px;margin-bottom:5px}
+  .review-line .tag{display:inline-block;min-width:64px;font-weight:700}
+  .yours{color:var(--red)}
+  .right{color:var(--green)}
+  .review-exp{font-size:13.5px;color:var(--muted);margin-top:7px;font-style:italic}
+  .perfect{background:var(--green-bg);border:1px solid var(--green);border-radius:10px;padding:16px;text-align:center;color:#d7ffe9;font-weight:600;margin-bottom:8px}
+  .result-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+  .result-actions .btn{flex:1 1 200px}
+
+  .hidden{display:none}
+  @media(max-width:560px){
+    h1{font-size:24px}
+    .question{font-size:19px}
+    .score-big{font-size:46px}
+    .verdict{font-size:32px}
+    body{padding:18px 13px 50px}
+    .test-btn{padding:17px 18px}
+    .test-name{font-size:18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HOME SCREEN ============ -->
+  <section id="home">
+    <div class="topbar">
+      <div class="badge">IL</div>
+      <h1>Illinois CDL Test Prep</h1>
+    </div>
+    <p class="subtitle">Practice the Illinois CDL written knowledge tests. Questions drawn from the Illinois CDL Study Guide.</p>
+    <div class="tests" id="testList"></div>
+    <p class="home-note">Each test randomly draws its questions from a larger pool, so every attempt is different.<br>You must score 80% or higher to pass, just like the real exam.</p>
+  </section>
+
+  <!-- ============ TEST SCREEN ============ -->
+  <section id="test" class="hidden">
+    <div class="test-head">
+      <div class="qcount">Question <b><span id="qNow">1</span></b> of <span id="qTotal">30</span></div>
+      <div class="timer" id="timer">60:00</div>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="question" id="questionText"></div>
+    <div class="choices" id="choices"></div>
+    <div class="explain" id="explain"><span class="lead">Why:</span><span id="explainText"></span></div>
+    <div class="nextwrap" id="nextWrap">
+      <button class="btn btn-gold" id="nextBtn">Next Question</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS SCREEN ============ -->
+  <section id="results" class="hidden">
+    <div class="result-card">
+      <div class="verdict" id="verdict">PASS</div>
+      <div class="score-big" id="scoreBig">24/30</div>
+      <div class="score-pct" id="scorePct">80%</div>
+      <div class="pass-line" id="passLine"></div>
+    </div>
+    <div id="reviewWrap">
+      <div class="review-h" id="reviewH">Questions you missed</div>
+      <div id="reviewList"></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-gold" id="retakeBtn">Retake Test</button>
+      <button class="btn btn-ghost" id="chooseBtn">Choose Different Test</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   ILLINOIS CDL TEST PREP
+   Question banks sourced from the Illinois CDL Study Guide
+   (Section 2 General Knowledge, Section 5 Air Brakes,
+    Section 6 Combination Vehicles). All numbers, distances,
+   time limits and rules are pulled directly from the manual.
+   Each question: {q, choices[4], answer(0-3), explain}
+   ============================================================ */
+
+const QUESTIONS = {
+
+  /* ---------------- GENERAL KNOWLEDGE ---------------- */
+  general: [
+    {q:"On a long or steep downgrade, the use of brakes should always be the main way you control your speed. True or false?",
+     choices:["True","False","Only when the truck is empty","Only above 40 mph"],answer:1,
+     explain:"Brakes are only a supplement to the braking effect of the engine; you must select a low gear before starting down a grade."},
+    {q:"How many seconds of following distance does the manual say you need at speeds below 40 mph?",
+     choices:["One second for every 10 feet of vehicle length","Two seconds total, regardless of length","Three seconds for any vehicle","One second per ton of weight"],answer:0,
+     explain:"Below 40 mph allow at least one second for every 10 feet of vehicle length; above 40 mph add one more second."},
+    {q:"You are driving a 60-foot rig at 55 mph in good conditions. What is the minimum following distance?",
+     choices:["Six seconds","Four seconds","Seven seconds","Five seconds"],answer:2,
+     explain:"A 60-foot vehicle needs six seconds below 40 mph, plus one more second above 40 mph, for seven seconds total."},
+    {q:"At 55 mph on dry pavement, the total stopping distance for an average driver is about:",
+     choices:["About 200 feet","About 300 feet","About 419 feet","About 600 feet"],answer:2,
+     explain:"The manual lists perception, reaction and braking distance adding up to a minimum of about 419 feet at 55 mph."},
+    {q:"If you double your speed from 20 to 40 mph, your braking distance increases by about how much?",
+     choices:["Two times","Four times","Three times","It stays the same"],answer:1,
+     explain:"Whenever you double your speed, impact and braking distance go up about four times; from 20 to 60 mph it is nine times."},
+    {q:"The manual says you should always look how far ahead while driving?",
+     choices:["Just past the hood","About 4 to 6 seconds ahead","About 12 to 15 seconds ahead","One block ahead"],answer:2,
+     explain:"Good drivers look 12 to 15 seconds ahead, which at highway speed is about a quarter of a mile."},
+    {q:"On a wet road, the manual recommends you reduce your speed by about:",
+     choices:["One-third","One-half","Two-thirds","It is not necessary to slow down"],answer:0,
+     explain:"Reduce speed by about one-third on a wet road (for example, from 55 to about 35 mph); cut it in half on packed snow."},
+    {q:"Empty trucks always stop in a shorter distance than fully loaded trucks. True or false?",
+     choices:["True","False","Only on dry pavement","Only with air brakes"],answer:1,
+     explain:"Empty trucks have less traction; the stiff suspension and strong brakes can lock the wheels, so they may take longer to stop."},
+    {q:"Hydroplaning can occur at speeds as low as:",
+     choices:["10 mph","30 mph","50 mph","It only happens above 60 mph"],answer:1,
+     explain:"With a lot of water, hydroplaning can begin at speeds as low as 30 mph, especially with low tire pressure or worn tread."},
+    {q:"If your vehicle starts to hydroplane, you should:",
+     choices:["Brake hard immediately","Accelerate to regain traction","Release the accelerator and let the wheels slow down","Turn sharply toward the shoulder"],answer:2,
+     explain:"In a hydroplane, release the accelerator and do not use the brakes; pushing in the clutch and letting the wheels slow restores traction."},
+    {q:"Front tires must have a tread depth of at least:",
+     choices:["2/32 inch","4/32 inch","6/32 inch","1/32 inch"],answer:1,
+     explain:"At least 4/32 inch of tread is required in every major groove on front tires; other tires need at least 2/32 inch."},
+    {q:"Steering wheel play of more than how much suggests the steering needs repair?",
+     choices:["More than 10 degrees (about 2 inches at the rim)","More than 5 degrees","Any play at all","More than 45 degrees"],answer:0,
+     explain:"More than about 10 degrees of play (roughly 2 inches of rim movement on a 20-inch wheel) can make steering hard."},
+    {q:"After loading, you must inspect your cargo securement within the first 50 miles and then re-check it every:",
+     choices:["150 miles or three hours, whichever comes first","500 miles","Only at the end of the trip","100 miles or two hours"],answer:0,
+     explain:"Re-check securement within the first 50 miles, then every 150 miles or every three hours (whichever comes first)."},
+    {q:"You must dim your high beams when an oncoming vehicle comes within:",
+     choices:["100 feet","250 feet","500 feet","1,000 feet"],answer:2,
+     explain:"Dim your lights within 500 feet of an oncoming vehicle, and when following another vehicle within 500 feet."},
+    {q:"If you must stop on a divided or one-way highway, where do you place your warning devices?",
+     choices:["10 feet, 100 feet and 200 feet toward approaching traffic","Only directly behind the vehicle","50 feet on each side","300 feet ahead only"],answer:0,
+     explain:"On a one-way or divided highway place the three warning devices 10 feet, 100 feet and 200 feet toward approaching traffic."},
+    {q:"A placarded load always requires how many identical placards?",
+     choices:["Two","Three","At least four","One on the rear only"],answer:2,
+     explain:"A placarded vehicle must display at least four identical placards on the front, rear and both sides."},
+    {q:"Retarders should always be left on to help you slow down in any weather. True or false?",
+     choices:["True","False","Only on dry roads should they be off","Only above 40 mph"],answer:1,
+     explain:"Turn retarders off when the road is wet, icy or snow-covered because they can cause the drive wheels to skid."},
+    {q:"Convex (fisheye/spot) mirrors make objects appear:",
+     choices:["Larger and closer than they are","Smaller and farther away than they are","Exactly true to size","Upside down"],answer:1,
+     explain:"Everything looks smaller and farther in a convex mirror than it would if you were looking at it directly."},
+    {q:"It takes a typical tractor-trailer at least how long to clear a single railroad track?",
+     choices:["About 5 seconds","About 9 seconds","At least 14 seconds","Under 3 seconds"],answer:2,
+     explain:"A typical tractor-trailer needs at least 14 seconds to clear a single track and more than 15 seconds for a double track."},
+    {q:"The only thing that will sober up a person who has been drinking is:",
+     choices:["Coffee","A cold shower","Time","Fresh air and exercise"],answer:2,
+     explain:"The body removes alcohol at a fixed rate, so only time (not coffee or a shower) will lower blood alcohol concentration."},
+    {q:"For some people, how many drinks is enough to begin showing signs of impairment?",
+     choices:["One drink","Three drinks","Five drinks","It always takes at least four"],answer:0,
+     explain:"For some people one drink is all it takes to show signs of impairment, since BAC depends on amount, speed and body weight."},
+    {q:"A driver should plan for about how many hours of sleep in every 24-hour period?",
+     choices:["Three or four hours","Five hours","Seven or eight hours","Ten hours"],answer:2,
+     explain:"Most people need seven or eight hours of sleep every 24 hours; fatigue is only cured by rest."},
+    {q:"Many heavy motor-vehicle crashes caused by fatigue happen between:",
+     choices:["Noon and 3 p.m.","Midnight and 6 a.m.","6 a.m. and 9 a.m.","3 p.m. and 6 p.m."],answer:1,
+     explain:"Tired drivers can easily fall asleep between midnight and 6 a.m., especially if they do not usually drive at those hours."},
+    {q:"When you see a hazard ahead, the manual says you should always:",
+     choices:["Speed up to clear it quickly","Think ahead and plan a way out of the possible emergency","Sound your horn continuously","Move onto the shoulder"],answer:1,
+     explain:"Seeing a hazard early lets you plan for the emergencies that could develop before they happen."},
+    {q:"The proper braking technique on a downgrade is to brake until your speed is about 5 mph below your safe speed, then:",
+     choices:["Hold the brakes steady the whole way down","Release the brakes (the application should last about three seconds)","Shift to neutral","Pump the brakes rapidly"],answer:1,
+     explain:"Apply firmly to drop about 5 mph below your safe speed, then release; each application should last about three seconds."},
+    {q:"Escape ramps on steep downgrades are designed to:",
+     choices:["Let you pass slower vehicles","Stop runaway vehicles without injuring the driver","Provide a place to rest","Check brake temperature"],answer:1,
+     explain:"Escape ramps use a long bed of loose, soft material to stop runaway vehicles safely; know their locations on your route."},
+    {q:"There are three rules for using turn signals. Which is one of them?",
+     choices:["Signal only when other cars are near","Signal early, signal continuously, and cancel it after the turn","Use hand signals instead of lights","Signal only for left turns"],answer:1,
+     explain:"Signal early, keep signaling through the turn, and remember to cancel the signal after you complete the turn."},
+    {q:"Air pressure in the system should build from 50 to 90 psi within:",
+     choices:["30 seconds","One minute","Three minutes","Ten minutes"],answer:2,
+     explain:"During the inspection, air pressure should build from 50 to 90 psi within three minutes; know your vehicle's governor cut-out."},
+    {q:"Two seconds of glare blindness from oncoming high beams at 55 mph means you travel:",
+     choices:["A few feet","About 10 feet","More than half the length of a football field","Exactly one mile"],answer:2,
+     explain:"At 55 mph, even two seconds of glare blindness covers more than half a football field, so avoid looking at oncoming lights."},
+    {q:"When backing, the safest method is to:",
+     choices:["Back quickly to get it over with","Back toward the right (blind) side","Back toward the driver's side so you can see, and use a helper","Rely only on your mirrors and never get out"],answer:2,
+     explain:"Back toward the driver's side when possible, get out and look at your path, and use a helper to watch your blind spots."},
+    {q:"A vehicle with a high center of gravity (such as a loaded truck) can roll over:",
+     choices:["Only at very high speeds","At the posted speed limit for a curve meant for cars","Never, if the cargo is tied down","Only when fully empty"],answer:1,
+     explain:"Trucks with a high center of gravity can roll over at the posted speed limit signed for cars; slow down for curves and ramps."},
+    {q:"Brake fade is caused by:",
+     choices:["Cold weather","Excessive heat from using the brakes too much","Too much air pressure","Driving in a low gear"],answer:1,
+     explain:"Brake fade results from excessive heat that changes the lining's friction and expands the drums, reducing braking force."},
+    {q:"During hydroplaning conditions you should never:",
+     choices:["Release the accelerator","Use the brakes to slow down","Push in the clutch","Steer straight"],answer:1,
+     explain:"If your vehicle is hydroplaning, do not use the brakes to slow down; release the accelerator and let the wheels slow."},
+    {q:"Stab braking means:",
+     choices:["Pressing the brake as hard as possible and holding it","Applying fully, releasing when wheels lock, then re-applying when they roll","Pumping the brakes rapidly without pause","Using only the parking brake"],answer:1,
+     explain:"In stab braking you apply fully, release when the wheels lock, and re-apply once they start rolling (which can take up to one second)."},
+    {q:"How often should you inspect your tires when driving in hot weather conditions?",
+     choices:["Every two hours or every 100 miles","Only at the start of the day","Every 500 miles","Once a week"],answer:0,
+     explain:"Check tire mounting and air pressure every two hours or every 100 miles when driving, especially in hot weather."},
+    {q:"You should test the hydraulic brake pedal by pumping it, then applying firm pressure and holding for five seconds. The pedal should:",
+     choices:["Sink slowly to the floor","Not move","Bounce back up","Make a hissing sound"],answer:1,
+     explain:"With firm pressure held for five seconds the pedal should not move; if it moves there may be a leak or other problem."},
+    {q:"A vehicle's emergency equipment must always include:",
+     choices:["A spare engine belt only","A properly charged and rated fire extinguisher","A first-aid kit only","Extra fuel"],answer:1,
+     explain:"Required emergency equipment includes a properly charged and rated fire extinguisher, spare fuses (if used) and warning devices."},
+    {q:"The first part of the brain affected as blood alcohol rises is the part that controls:",
+     choices:["Breathing","Judgment and self-control","Heartbeat","Balance only"],answer:1,
+     explain:"Alcohol affects judgment and self-control first; as BAC builds it impairs more of the brain, including muscle control and vision."},
+    {q:"When you must drive slowly or are stopped on the road, you should warn other drivers by:",
+     choices:["Flashing your high beams","Using your four-way emergency flashers","Honking continuously","Opening your door"],answer:1,
+     explain:"Turn on your four-way emergency flashers when driving very slowly or stopped, and put out warning devices if you stop."},
+    {q:"Total stopping distance is made up of perception distance, reaction distance and:",
+     choices:["Braking distance","Idle distance","Coasting distance","Signal distance"],answer:0,
+     explain:"On a vehicle without air brakes, total stopping distance is perception distance plus reaction distance plus braking distance."},
+    {q:"The average driver has a reaction time of about:",
+     choices:["Three-fourths to one second","Three seconds","Five seconds","One-tenth of a second"],answer:0,
+     explain:"The average driver's reaction time is three-fourths of a second to one second, which is about 61 feet of travel at 55 mph."},
+    {q:"You should always pass another vehicle as quickly as possible, even on a slippery road. True or false?",
+     choices:["True","False","Only at night","Only when empty"],answer:1,
+     explain:"On slippery roads you need more space and time to stop; reduce speed and avoid sudden moves rather than rushing a pass."},
+    {q:"The 'safe' speed reduction the manual gives for packed snow is about:",
+     choices:["One-third","One-half","One-quarter","No reduction needed"],answer:1,
+     explain:"Reduce speed by about a half on packed snow; reduce to a crawl on ice and stop driving when conditions are too dangerous."},
+    {q:"Placards on a hazardous load must be at least:",
+     choices:["6 inches square","8 1/2 inches square","10 3/4 inches square","12 inches square"],answer:2,
+     explain:"Placards must be at least 10 3/4 inches square, turned upright on a point in a diamond shape, readable from all four directions."},
+    {q:"With low beams you can see about 250 feet ahead; with high beams you can see about:",
+     choices:["100 feet","350 to 500 feet","1,000 feet","The same distance"],answer:1,
+     explain:"High beams let you see about 350 to 500 feet ahead; adjust your speed so you can stop within the distance you can see."},
+    {q:"To know how many seconds of following distance you have, you should:",
+     choices:["Guess based on the car's size","Watch the vehicle ahead pass a landmark, then count the seconds until you reach it","Use your odometer","Measure in car lengths"],answer:1,
+     explain:"Wait until the vehicle ahead passes a clear landmark, then count the seconds until your front bumper reaches the same spot."},
+    {q:"You should keep both hands on the wheel at all times mainly so that:",
+     choices:["You look professional","You can countersteer quickly in an emergency","You stay warm","You can reach the radio"],answer:1,
+     explain:"Keeping both hands on the wheel lets you react and countersteer fast enough if you must steer around a sudden hazard."},
+    {q:"When stopping is not possible, steering to avoid a crash is often safer because:",
+     choices:["It always uses less room than stopping","Stopping always causes a jackknife","A vehicle can almost always turn in less distance than it takes to stop","Steering is faster than braking only above 70 mph"],answer:2,
+     explain:"A vehicle can almost always be turned to miss an obstacle in less distance than it takes to stop, so steering may be the better choice."},
+    {q:"Driving with a load that is too high (high center of gravity) makes the vehicle:",
+     choices:["Easier to stop","More likely to roll over in a turn","Harder to see out of","Lighter on the steering axle"],answer:1,
+     explain:"A high center of gravity makes the truck easier to turn over; keep cargo as low as possible and drive slowly through turns."},
+    {q:"Oil pressure on a normally operating engine should read about:",
+     choices:["5 to 20 psi","35 to 75 psi","100 to 125 psi","Over 150 psi"],answer:1,
+     explain:"Typical operating oil pressure is 35 to 75 psi (5 to 20 psi at idle); it should come up to normal within seconds of starting."},
+    {q:"You should always use your horn freely to keep other drivers alert. True or false?",
+     choices:["True","False","Only in the city","Only on the highway"],answer:1,
+     explain:"Use the horn only when needed; it can startle other drivers and could cause a crash, so use it lightly when warning others."},
+    {q:"A cargo tank requires placards (and a hazmat endorsement) when each tank exceeds 119 gallons with a combined capacity of:",
+     choices:["500 gallons or more","1,000 gallons or more","250 gallons or more","100 gallons or more"],answer:1,
+     explain:"A permanently mounted cargo tank over 119 gallons each, with a combined aggregate of 1,000 gallons or more, requires the hazmat endorsement."},
+
+    /* --- Section 1: classifications, BAC, disqualifications, size limits, notifications --- */
+    {q:"A Class A CDL is required to drive a combination of vehicles with a gross combination weight rating (GCWR) of:",
+     choices:["16,001 pounds or more","26,001 or more pounds, when the towed unit is over 10,000 pounds","10,000 pounds or more","8,000 pounds or more"],answer:1,
+     explain:"Class A covers combination vehicles with a GCWR of 26,001 or more pounds, provided the towed unit's GVWR is over 10,000 pounds."},
+    {q:"A Class B CDL covers a single vehicle with a GVWR of:",
+     choices:["26,001 or more pounds (towing a unit not over 10,000 pounds)","Less than 16,001 pounds","Exactly 10,000 pounds","Any vehicle carrying hazardous materials"],answer:0,
+     explain:"Class B is a single vehicle with a GVWR of 26,001 or more pounds, or such a vehicle towing another not in excess of 10,000 pounds."},
+    {q:"A Class C license applies to a single vehicle with a GVWR of:",
+     choices:["26,001 pounds or more","At least 16,001 but less than 26,001 pounds","Less than 16,001 pounds","Exactly 8,000 pounds"],answer:1,
+     explain:"Class C is a single vehicle with a GVWR of at least 16,001 pounds but less than 26,001 pounds."},
+    {q:"Regardless of weight, a CDL is always required for any vehicle designed to transport:",
+     choices:["8 or more persons","12 or more persons","16 or more persons, including the driver","Only hazardous materials"],answer:2,
+     explain:"Any vehicle designed to transport 16 or more persons (including the driver) requires a CDL, regardless of its weight rating."},
+    {q:"A CDL holder may not operate a commercial motor vehicle with a blood alcohol concentration (BAC) of:",
+     choices:[".08% or more",".04% or more",".10% or more","Any amount is allowed below .08%"],answer:1,
+     explain:"A CDL holder may not operate a CMV with a BAC of .04% or more; in any other vehicle the limit is .08% or more."},
+    {q:"A school bus driver may not operate a school bus with a BAC of more than:",
+     choices:[".04%",".08%",".00%",".02%"],answer:2,
+     explain:"A school bus driver may not operate a school bus with a BAC of more than .00%."},
+    {q:"A CDL holder operating a CMV who is found to have any alcohol in their system is placed out of service for a minimum of:",
+     choices:["1 hour","8 hours","24 hours","72 hours"],answer:2,
+     explain:"Any CDL holder operating a CMV found to have any alcohol in their system is placed out of service for at least 24 hours."},
+    {q:"A first conviction for DUI or refusing a chemical test in any vehicle disqualifies a CDL holder for a minimum of:",
+     choices:["30 days","12 months","60 days","3 years"],answer:1,
+     explain:"A DUI conviction (regardless of BAC) or refusing/failing a chemical test brings a minimum 12-month disqualification."},
+    {q:"If a driver commits a disqualifying alcohol or drug offense while transporting placarded hazardous materials, the minimum disqualification is:",
+     choices:["12 months","18 months","Three years","Lifetime"],answer:2,
+     explain:"A first major offense while transporting placarded hazardous materials carries a minimum three-year disqualification."},
+    {q:"Committing two major disqualifying offenses (such as DUI) from separate incidents results in a disqualification of:",
+     choices:["Three years","Five years","Life","Ten years"],answer:2,
+     explain:"A driver who commits two major violations arising from two or more separate incidents is disqualified for life."},
+    {q:"Two serious traffic violations within a three-year period result in a disqualification of:",
+     choices:["30 days","60 days","120 days","One year"],answer:1,
+     explain:"Two serious traffic violations within three years bring a 60-day disqualification; three within the same period bring 120 days."},
+    {q:"Under Illinois rules, 'excessive speeding' as a serious violation means exceeding the posted limit by:",
+     choices:["5 mph or more","10 mph or more","15 mph or more","25 mph or more"],answer:2,
+     explain:"Excessive speeding is any single offense of 15 mph or more above the posted speed limit."},
+    {q:"The maximum width for all vehicles, and the maximum height on all highways, are:",
+     choices:["8 feet wide and 13 feet 6 inches high","8 feet 6 inches wide and 13 feet 6 inches high","9 feet wide and 14 feet high","8 feet 6 inches wide and 14 feet high"],answer:1,
+     explain:"Maximum width is 8 feet 6 inches; maximum height on all highways is 13 feet 6 inches, measured from the tire's underside to the top of the load."},
+    {q:"The maximum weight limits are 20,000 pounds on a single axle and how much on a tandem axle?",
+     choices:["26,000 pounds","34,000 pounds","40,000 pounds","80,000 pounds"],answer:1,
+     explain:"Limits are 20,000 pounds on a single axle, 34,000 pounds on a tandem, and up to 80,000 pounds on a five-axle combination depending on spacing."},
+    {q:"A CDL driver must always notify their employer within how long after their license is suspended, revoked, canceled or disqualified?",
+     choices:["Within 30 days","Within two business days","Within 24 hours","Within 10 days"],answer:1,
+     explain:"Drivers must notify their employer within two business days if their license is suspended, revoked, canceled or disqualified (and within 30 days of any traffic conviction)."}
+  ],
+
+  /* ---------------- AIR BRAKES ---------------- */
+  airbrakes: [
+    {q:"The air compressor governor stops the compressor from pumping air at the 'cut-out' level of about:",
+     choices:["100 psi","125 psi","150 psi","60 psi"],answer:1,
+     explain:"The governor cuts out the compressor at about 125 psi and lets it cut back in at about 100 psi."},
+    {q:"The safety relief valve in the first air tank is usually set to open at:",
+     choices:["100 psi","125 psi","150 psi","60 psi"],answer:2,
+     explain:"The safety valve is usually set to open at 150 psi; if it releases air, something is wrong and a mechanic should fix it."},
+    {q:"A low air pressure warning signal must always come on before the air pressure drops below:",
+     choices:["20 psi","40 psi","60 psi","90 psi"],answer:2,
+     explain:"On vehicles with air brakes, the low air pressure warning must come on before pressure falls below 60 psi."},
+    {q:"On a tractor or straight truck, the spring (emergency/parking) brakes will come fully on when air pressure drops into the range of:",
+     choices:["55 to 75 psi","20 to 45 psi","5 to 10 psi","80 to 90 psi"],answer:1,
+     explain:"Spring brakes come on automatically when air pressure falls to a range of 20 to 45 psi; don't wait for this—stop while you can."},
+    {q:"Before driving a vehicle with a dual air brake system, you must let the compressor build a minimum of how much pressure in both systems?",
+     choices:["60 psi","80 psi","100 psi","150 psi"],answer:2,
+     explain:"Allow time to build a minimum of 100 psi in both the primary and secondary systems before driving."},
+    {q:"If a slack adjuster on an S-cam brake moves more than about how far when you pull on it, it probably needs adjustment?",
+     choices:["About 1 inch","About 3 inches","About 1/4 inch","Any movement at all"],answer:0,
+     explain:"If a slack adjuster moves more than about one inch where the push rod attaches, the brakes probably need adjustment."},
+    {q:"ABS does which of the following?",
+     choices:["Always shortens your stopping distance","Helps you keep the vehicle under control during hard braking","Replaces your regular brakes","Lets you follow more closely"],answer:1,
+     explain:"ABS does not necessarily shorten stopping distance, but it helps you keep control by preventing wheel lock-up."},
+    {q:"Air brakes add a delay that hydraulic brakes do not have, called:",
+     choices:["Reaction lag","Brake lag","Perception lag","Governor lag"],answer:1,
+     explain:"Brake lag is the half-second or more it takes for air to travel through the lines after you press the pedal."},
+    {q:"You should always drain the air tanks:",
+     choices:["Once a month","At the end of each working day (if no automatic drains)","Only when the brakes feel soft","Only in winter"],answer:1,
+     explain:"Water and oil collect in the tanks, so drain them completely at the end of each working day unless you have automatic drains."},
+    {q:"You should never push the brake pedal down when:",
+     choices:["The engine is running","The spring brakes are on","You are on a downgrade","The air pressure is above 100 psi"],answer:1,
+     explain:"Never apply the foot brake when the spring brakes are on; the combined force can damage the brakes."},
+    {q:"On the low-pressure warning test, you reduce tank pressure by stepping on and off the pedal. The warning must come on before pressure drops below:",
+     choices:["90 psi","60 psi","40 psi","20 psi"],answer:1,
+     explain:"The low pressure warning signal must come on before the air pressure drops below 60 psi in the tank with the lowest pressure."},
+    {q:"In a dual air system at operating rpm, pressure should build from 85 to 100 psi within:",
+     choices:["10 seconds","45 seconds","Three minutes","Five minutes"],answer:1,
+     explain:"In dual air systems, pressure should build from 85 to 100 psi within 45 seconds at operating rpm."},
+    {q:"With the engine off and the parking brake released, the static air leakage for a single vehicle should be less than:",
+     choices:["2 psi in one minute","5 psi in one minute","10 psi in one minute","No leakage is allowed"],answer:0,
+     explain:"For a single vehicle the leakage rate should be less than 2 psi in one minute (less than 3 psi for combination vehicles)."},
+    {q:"With the foot brake fully applied, the air pressure on a combination vehicle should not drop more than:",
+     choices:["2 psi in one minute","3 psi in one minute","4 psi in one minute","6 psi in one minute"],answer:2,
+     explain:"With the brake applied, loss should not exceed 3 psi/min for a single vehicle or 4 psi/min for a combination vehicle."},
+    {q:"The air brake lag distance at 55 mph on dry pavement adds about:",
+     choices:["10 feet","32 feet","100 feet","No added distance"],answer:1,
+     explain:"Brake lag adds about 32 feet at 55 mph, making total stopping distance for an air-brake vehicle over 450 feet."},
+    {q:"Front-wheel brakes are good under all road conditions. True or false?",
+     choices:["True","False","Only on dry roads","Only when empty"],answer:0,
+     explain:"Tests show front-wheel skids from braking are unlikely even on ice; front-wheel braking is good under all conditions."},
+    {q:"The total stopping distance for a vehicle with air brakes is made up of perception, reaction, braking distance and:",
+     choices:["Governor distance","Brake lag distance","Idle distance","Coasting distance"],answer:1,
+     explain:"Air-brake stopping distance adds a fourth factor, brake lag distance, to perception, reaction and braking distance."},
+    {q:"The parking (spring) brakes in a newer air-brake vehicle are applied with:",
+     choices:["A foot pedal","A yellow, diamond-shaped push-pull knob","A red eight-sided knob","A blue round knob"],answer:1,
+     explain:"In newer vehicles you pull out a yellow, diamond-shaped knob to set the parking brakes and push it in to release them."},
+    {q:"Air brake equipped truck tractors built on or after which date must have antilock brakes?",
+     choices:["March 1, 1997","March 1, 1998","January 1, 1995","March 1, 2000"],answer:0,
+     explain:"Truck tractors with air brakes built on or after March 1, 1997 must have ABS; other air-brake vehicles on or after March 1, 1998."},
+    {q:"All vehicles built since 1994 have which kind of slack adjusters?",
+     choices:["Manual","Automatic","Hydraulic","Electric"],answer:1,
+     explain:"All vehicles built since 1994 have automatic slack adjusters, but they still must be checked during inspection."},
+    {q:"You should test the parking brake by:",
+     choices:["Revving the engine","Setting it and gently pulling against it in a low gear","Releasing all the air","Pressing the foot brake hard"],answer:1,
+     explain:"Stop, set the parking brake, and gently pull against it in low gear to confirm it holds the vehicle."},
+    {q:"To test the service brakes, you move forward at about 5 mph and:",
+     choices:["Apply the brakes firmly and check for pulling or delay","Slam the brakes to lock the wheels","Shift to neutral and coast","Pull the parking brake"],answer:0,
+     explain:"At about 5 mph apply the brake pedal firmly and note any pulling to one side, unusual feel or delayed stopping."},
+    {q:"Brake drums must not have cracks longer than:",
+     choices:["Any crack is acceptable","One-half the width of the friction area","The full width of the drum","One inch"],answer:1,
+     explain:"Brake drums (or discs) must not have cracks longer than one-half the width of the friction area."},
+    {q:"A 'wig wag' low-air warning device drops a mechanical arm into view when pressure drops below:",
+     choices:["100 psi","80 psi","60 psi","40 psi"],answer:2,
+     explain:"The wig wag drops an arm into your view when system pressure falls below 60 psi; an automatic one rises back above 60 psi."},
+    {q:"On large buses, the low air pressure warning commonly signals at:",
+     choices:["20 to 30 psi","40 to 50 psi","80 to 85 psi","Above 100 psi"],answer:2,
+     explain:"On large buses it is common for the low pressure warning to signal at 80 to 85 psi."},
+    {q:"In controlled braking you apply the brakes:",
+     choices:["As hard as you can, locking the wheels","As hard as you can without locking the wheels, with small steering movements","Only with the parking brake","By pumping rapidly"],answer:1,
+     explain:"Controlled braking applies the brakes as hard as possible without locking the wheels, keeping steering movements small."},
+    {q:"If the low air pressure warning comes on while driving, you should:",
+     choices:["Keep driving to the next exit","Stop and safely park as soon as possible","Speed up to build air","Pump the brakes to make air"],answer:1,
+     explain:"There may be an air leak; stop and safely park as soon as possible while you still have enough air to brake."},
+    {q:"An alcohol evaporator is used in some air systems to:",
+     choices:["Clean the windshield","Reduce the risk of ice in the air brake valves in cold weather","Cool the compressor","Increase air pressure"],answer:1,
+     explain:"The alcohol evaporator helps reduce the risk of ice forming in the air brake valves and parts during cold weather."},
+    {q:"Why must you drain water from the air tanks?",
+     choices:["To increase fuel economy","Because water can freeze and cause brake failure","To quiet the compressor","It is not actually necessary"],answer:1,
+     explain:"Compressed air contains water and oil; the water can freeze in cold weather and cause brake failure, so tanks must be drained."},
+    {q:"An automatic front-wheel limiting valve reduces air to the front brakes except when application pressure reaches:",
+     choices:["20 psi or more","60 psi or more","100 psi or more","It never reduces front air"],answer:1,
+     explain:"Automatic front-wheel limiting valves reduce front-brake air except when the brakes are applied very hard, at 60 psi or more."},
+    {q:"If you are driving a straight truck or combination with working ABS on all axles, in an emergency you can:",
+     choices:["Never use the brakes","Fully apply the brakes","Only use the parking brake","Pump the brakes slowly"],answer:1,
+     explain:"The one exception to normal braking: with working ABS on all axles, you can fully apply the brakes in an emergency stop."},
+    {q:"If your ABS malfunctions while driving, you:",
+     choices:["Lose all braking ability","Still have normal brakes and should drive normally","Must stop immediately and not move","Can only use the parking brake"],answer:1,
+     explain:"If ABS fails you still have regular brakes; drive normally but get the system serviced soon."},
+    {q:"Increasing application pressure to hold the same speed on a downgrade is a sign of:",
+     choices:["A strong engine","Brake fade","Too much air in the tanks","A healthy governor"],answer:1,
+     explain:"Needing more application pressure to hold speed means the brakes are fading; slow down and use a lower gear."},
+    {q:"You should never use the parking brakes if:",
+     choices:["The vehicle is on level ground","The brakes are very hot or are wet in freezing temperatures","The engine is off","The tanks are full"],answer:1,
+     explain:"Hot brakes can be damaged and wet brakes can freeze; let hot brakes cool and dry wet brakes before setting the parking brake."},
+    {q:"The proper downhill braking technique with air brakes is to apply firmly to feel a slowdown, reduce to about 5 mph below safe speed, then release for about:",
+     choices:["One second","Three seconds","Ten seconds","Thirty seconds"],answer:1,
+     explain:"Each brake application on a downgrade should last about three seconds before releasing, then repeat as needed."},
+    {q:"A dual air brake system has:",
+     choices:["One air tank shared by all brakes","Two separate air brake systems with one set of controls","Two brake pedals","No spring brakes"],answer:1,
+     explain:"A dual air system has two separate systems (primary and secondary) using a single set of brake controls, each with its own tanks."},
+    {q:"It can take up to one second for the wheels to start rolling again after you release the brakes in stab braking. True or false?",
+     choices:["True","False","Only on ice","Only when loaded"],answer:0,
+     explain:"In stab braking, wait until the wheels start rolling before re-applying; this can take up to one second."}
+  ],
+
+  /* ---------------- COMBINATION VEHICLES ---------------- */
+  combination: [
+    {q:"More than half of truck driver deaths in crashes are the result of:",
+     choices:["Rear-end collisions","Truck rollovers","Tire blowouts","Brake failure"],answer:1,
+     explain:"More than half of truck driver deaths in crashes are caused by rollovers, which is why keeping cargo low matters."},
+    {q:"Fully loaded rigs are about how many times more likely to roll over in a crash than empty rigs?",
+     choices:["Two times","Five times","Ten times","The same"],answer:2,
+     explain:"Fully loaded rigs are 10 times more likely to roll over than empty rigs because of the higher center of gravity."},
+    {q:"The two main things that help prevent a rollover are keeping cargo low and:",
+     choices:["Driving slowly around turns","Braking hard before curves","Keeping the tanks full","Adding more axles"],answer:0,
+     explain:"Keep the cargo as low as possible and drive slowly around turns, ramps and corners to prevent rollover."},
+    {q:"The 'crack-the-whip' effect that can turn a trailer over is caused by:",
+     choices:["Off-tracking","Rearward amplification","Brake lag","Hydroplaning"],answer:1,
+     explain:"Rearward amplification causes the crack-the-whip effect; a quick steering movement can flip the rear trailer."},
+    {q:"The rear trailer of a set of triples can roll over about how many times more easily than a five-axle tractor?",
+     choices:["1.5 times","2.0 times","3.5 times","It cannot roll over"],answer:2,
+     explain:"Triples have a rearward amplification of 3.5, meaning the last trailer rolls 3.5 times as easily as a five-axle tractor."},
+    {q:"To follow safely, a combination vehicle should leave at least one second for every 10 feet of length, plus another second when going over:",
+     choices:["30 mph","40 mph","55 mph","65 mph"],answer:1,
+     explain:"Allow at least one second per 10 feet of vehicle length, plus one more second when traveling over 40 mph."},
+    {q:"Empty combination vehicles take longer to stop than fully loaded ones. True or false?",
+     choices:["True","False","Only on wet roads","Only at night"],answer:0,
+     explain:"When lightly loaded, stiff suspension and strong brakes give poor traction and lock up easily, so empty rigs can take longer to stop."},
+    {q:"Bobtail tractors (tractors with no trailer) are:",
+     choices:["The easiest vehicles to stop","Very hard to stop smoothly and take longer than a loaded tractor-semitrailer","Not allowed on highways","Always equipped with ABS"],answer:1,
+     explain:"Tests show bobtail tractors can be very hard to stop smoothly and may take longer to stop than a loaded tractor-semitrailer."},
+    {q:"When a trailer begins to skid (trailer jackknife), you should:",
+     choices:["Apply the trailer hand brake harder","Release the brakes to regain traction","Steer sharply toward the skid","Accelerate hard"],answer:1,
+     explain:"Release the brakes to let the trailer wheels grip again; do not use the trailer hand brake, which caused the skid."},
+    {q:"The fact that a trailer's rear wheels follow a different (tighter) path than the front wheels in a turn is called:",
+     choices:["Off-tracking","Rearward amplification","Jackknifing","Hydroplaning"],answer:0,
+     explain:"Off-tracking (or 'cheating') means the rear wheels follow a tighter path; longer vehicles off-track more, so turn wide at the end."},
+    {q:"When you back a trailer, you turn the steering wheel:",
+     choices:["In the direction you want the trailer to go","In the opposite direction from where you want the trailer to go","Only to the right","You should never back a trailer"],answer:1,
+     explain:"To back a trailer, turn the wheel the opposite way; once the trailer turns, you must steer the other way to follow it."},
+    {q:"The trailer hand valve (trolley valve) should always be used:",
+     choices:["For parking the trailer","Only to test the trailer brakes","To slow the rig during normal driving","To set the spring brakes"],answer:1,
+     explain:"Use the trailer hand valve only to test the trailer brakes; using it while driving risks a trailer skid, and never use it to park."},
+    {q:"The trailer air supply control on newer vehicles is a:",
+     choices:["Yellow diamond-shaped knob","Red eight-sided knob","Blue round knob","Green lever"],answer:1,
+     explain:"The trailer air supply control is a red, eight-sided knob; push it in to supply air and pull it out to set trailer emergency brakes."},
+    {q:"The trailer air supply (tractor parking) valve will pop out automatically when air pressure drops into the range of:",
+     choices:["55 to 75 psi","20 to 45 psi","5 to 10 psi","80 to 100 psi"],answer:1,
+     explain:"The valve pops out and sets the trailer emergency brakes when air pressure falls into the 20 to 45 psi range."},
+    {q:"Every combination vehicle has two air lines: the service line and the:",
+     choices:["Parking line","Emergency (supply) line","Governor line","Relay line"],answer:1,
+     explain:"The two lines are the service (control/signal) line and the emergency (supply) line, which also charges the trailer tanks."},
+    {q:"Loss of air pressure in the emergency line will:",
+     choices:["Release the trailer brakes","Cause the trailer emergency brakes to come on","Increase trailer braking power","Do nothing"],answer:1,
+     explain:"If the emergency line loses pressure (for example a trailer breakaway), the trailer emergency brakes come on automatically."},
+    {q:"When connecting glad hands, you press the two seals together with the couplers at an angle of:",
+     choices:["45 degrees","90 degrees","180 degrees","0 degrees (straight on)"],answer:1,
+     explain:"Press the seals together with the couplers at a 90-degree angle, then turn the glad hand to join and lock them."},
+    {q:"Emergency air lines are often color-coded:",
+     choices:["Blue","Red","Green","Yellow"],answer:1,
+     explain:"The emergency (supply) line is coded red and the service line is coded blue to keep them from being mixed up."},
+    {q:"You must check that all shut-off (cut-out) valves are open except:",
+     choices:["The ones at the front of the first trailer","The ones at the back of the last trailer, which must be closed","All of them must be closed","None — they are always open"],answer:1,
+     explain:"All shut-off valves must be open except those at the rear of the last trailer, which must be closed."},
+    {q:"Trailers and converter dollies built on or after which date are required to have ABS?",
+     choices:["March 1, 1997","March 1, 1998","January 1, 1994","March 1, 2000"],answer:1,
+     explain:"All trailers and converter dollies built on or after March 1, 1998 are required to have antilock brakes."},
+    {q:"When inspecting the coupling, the fifth-wheel jaws should close around:",
+     choices:["The head of the kingpin","The shank of the kingpin","The trailer frame","The landing gear"],answer:1,
+     explain:"The locking jaws must close around the shank of the kingpin, not the head; otherwise the trailer can come loose easily."},
+    {q:"After coupling, how much space should there be between the upper and lower fifth-wheel?",
+     choices:["About one inch","No space at all","About three inches","Half an inch"],answer:1,
+     explain:"There should be no space between the upper and lower fifth-wheel; a gap means something is wrong with the coupling."},
+    {q:"You should always raise the trailer landing gear:",
+     choices:["Only until it just lifts off the pavement","All the way up before driving","Halfway, to save time","Never — leave it down"],answer:1,
+     explain:"Raise the landing gear all the way up; driving with it partway up can catch on railroad tracks or other objects."},
+    {q:"Trailers without spring brakes must always be secured when parked by:",
+     choices:["Setting the trailer hand valve","Using wheel chocks","Leaving the engine running","Connecting the electrical cord"],answer:1,
+     explain:"Trailers without spring brakes can lose air and roll, so always use wheel chocks to keep them from moving."},
+    {q:"If you cross the air lines when coupling an older trailer without spring brakes, you could:",
+     choices:["Get extra braking power","Drive away with no trailer brakes at all","Set the parking brakes automatically","Improve air pressure"],answer:1,
+     explain:"Crossed air lines can leave you with no trailer brakes; always test the trailer brakes before driving."},
+    {q:"You should always position the tractor directly in front of the trailer before backing under it because:",
+     choices:["It looks more professional","Backing under at an angle can push the trailer sideways and break the landing gear","It saves fuel","The law requires a straight approach"],answer:1,
+     explain:"Never back under at an angle; you might push the trailer sideways and break the landing gear."},
+    {q:"To check that air reaches all trailers, you open the emergency line shut-off valve at the rear of the last trailer and:",
+     choices:["Listen for air escaping, showing the system is charged","Watch for the trailer to move","Feel the tires for warmth","Check the electrical cord"],answer:0,
+     explain:"You should hear air escaping when you open the rear valve, which shows the whole system is charged all the way to the back."},
+    {q:"To prevent a trailer skid, the earliest and best way to recognize it is by:",
+     choices:["Feeling the steering wheel shake","Seeing the trailer in your mirrors","Hearing the tires","Watching the air gauge"],answer:1,
+     explain:"Check your mirrors whenever you brake hard; seeing the trailer swing out is the earliest sign of a trailer skid."},
+    {q:"When turning a corner, you should keep the rear of your vehicle close to the curb in order to:",
+     choices:["Keep other drivers from passing you on the right","Reduce off-tracking","Save the tires","Help the trailer brakes"],answer:0,
+     explain:"Turn wide as you complete the turn but keep the rear close to the curb so other drivers cannot pass you on the right."},
+    {q:"The fifth-wheel plate should always be:",
+     choices:["Kept dry and clean","Greased as required","Painted","Left unlubricated to grip better"],answer:1,
+     explain:"Keep the fifth-wheel plate greased as required; failure to lubricate it can cause steering problems from friction."},
+    {q:"To test the trailer emergency brakes after charging the system, you:",
+     choices:["Pull out the trailer air supply control and gently pull the trailer with the tractor","Press the foot brake hard","Rev the engine","Open all shut-off valves"],answer:0,
+     explain:"Charge the system, confirm the trailer rolls free, then pull out the air supply control and gently pull to verify the emergency brakes hold."}
+  ]
+};
+
+/* ---------------- Test configuration ---------------- */
+const TESTS = {
+  general:     {name:"General Knowledge",   count:30, pass:80, minutes:60, pool:"general"},
+  airbrakes:   {name:"Air Brakes",          count:25, pass:80, minutes:50, pool:"airbrakes"},
+  combination: {name:"Combination Vehicles",count:20, pass:80, minutes:40, pool:"combination"}
+};
+
+/* ---------------- State ---------------- */
+let current = {key:null, questions:[], idx:0, answers:[], answered:false, timeLeft:0, timerId:null};
+
+/* ---------------- DOM helpers ---------------- */
+const $ = id => document.getElementById(id);
+const screens = {home:$("home"), test:$("test"), results:$("results")};
+function show(name){ Object.values(screens).forEach(s=>s.classList.add("hidden")); screens[name].classList.remove("hidden"); window.scrollTo(0,0); }
+
+/* ---------------- Build home buttons ---------------- */
+function buildHome(){
+  const list = $("testList"); list.innerHTML="";
+  Object.entries(TESTS).forEach(([key,t])=>{
+    const btn = document.createElement("button");
+    btn.className="test-btn";
+    btn.innerHTML =
+      `<span><span class="test-name">${t.name}</span>`+
+      `<span class="test-meta"><b>${t.count}</b> questions &nbsp;&middot;&nbsp; <b>${t.pass}%</b> to pass &nbsp;&middot;&nbsp; <b>${t.minutes}</b> min</span></span>`+
+      `<span class="chev">&rsaquo;</span>`;
+    btn.addEventListener("click",()=>startTest(key));
+    list.appendChild(btn);
+  });
+}
+
+/* ---------------- Shuffle + draw ---------------- */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function drawQuestions(test){
+  const pool = QUESTIONS[test.pool];
+  const picked = shuffle(pool).slice(0, Math.min(test.count, pool.length));
+  // Shuffle the answer choices within each question, keeping the correct index tracked
+  return picked.map(orig=>{
+    const order = shuffle([0,1,2,3]);
+    const choices = order.map(i=>orig.choices[i]);
+    const answer = order.indexOf(orig.answer);
+    return {q:orig.q, choices, answer, explain:orig.explain};
+  });
+}
+
+/* ---------------- Start / run a test ---------------- */
+function startTest(key){
+  const test = TESTS[key];
+  current = {
+    key, questions: drawQuestions(test),
+    idx:0, answers:[], answered:false,
+    timeLeft: test.minutes*60, timerId:null
+  };
+  $("qTotal").textContent = current.questions.length;
+  show("test");
+  startTimer();
+  renderQuestion();
+}
+
+function startTimer(){
+  updateTimerDisplay();
+  current.timerId = setInterval(()=>{
+    current.timeLeft--;
+    updateTimerDisplay();
+    if(current.timeLeft<=0){ clearInterval(current.timerId); finishTest(true); }
+  },1000);
+}
+function updateTimerDisplay(){
+  const m = Math.floor(current.timeLeft/60), s = current.timeLeft%60;
+  const el = $("timer");
+  el.textContent = `${m}:${s<10?"0":""}${s}`;
+  el.classList.toggle("warn", current.timeLeft<=60);
+}
+
+function renderQuestion(){
+  current.answered=false;
+  const qObj = current.questions[current.idx];
+  $("qNow").textContent = current.idx+1;
+  $("questionText").textContent = qObj.q;
+  $("progressBar").style.width = ((current.idx)/current.questions.length*100)+"%";
+
+  const wrap = $("choices"); wrap.innerHTML="";
+  const letters=["A","B","C","D"];
+  qObj.choices.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="choice";
+    b.innerHTML=`<span class="letter">${letters[i]}</span><span>${c}</span>`;
+    b.addEventListener("click",()=>selectAnswer(i));
+    wrap.appendChild(b);
+  });
+
+  $("explain").classList.remove("show");
+  $("nextWrap").classList.remove("show");
+  $("nextBtn").textContent = (current.idx===current.questions.length-1) ? "See Results" : "Next Question";
+}
+
+function selectAnswer(i){
+  if(current.answered) return;
+  current.answered=true;
+  const qObj=current.questions[current.idx];
+  current.answers[current.idx]=i;
+  const btns=$("choices").querySelectorAll(".choice");
+  btns.forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===qObj.answer) b.classList.add("correct");
+    else if(idx===i) b.classList.add("wrong");
+  });
+  $("explainText").textContent=qObj.explain;
+  $("explain").classList.add("show");
+  $("nextWrap").classList.add("show");
+}
+
+$("nextBtn").addEventListener("click",()=>{
+  if(current.idx < current.questions.length-1){
+    current.idx++;
+    renderQuestion();
+    window.scrollTo(0,0);
+  } else {
+    finishTest(false);
+  }
+});
+
+/* ---------------- Results ---------------- */
+function finishTest(timedOut){
+  clearInterval(current.timerId);
+  const total=current.questions.length;
+  let correct=0;
+  const missed=[];
+  current.questions.forEach((q,i)=>{
+    const given=current.answers[i];
+    if(given===q.answer) correct++;
+    else missed.push({q, given});
+  });
+  const pct=Math.round(correct/total*100);
+  const passMark=TESTS[current.key].pass;
+  const passed=pct>=passMark;
+
+  $("verdict").textContent = passed ? "PASS" : "FAIL";
+  $("verdict").className = "verdict "+(passed?"pass":"fail");
+  $("scoreBig").textContent = `${correct}/${total}`;
+  $("scorePct").textContent = `${pct}%`;
+  $("passLine").textContent = (timedOut ? "Time expired. " : "") +
+    `You need ${passMark}% to pass. ${passed ? "Well done — you passed!" : "Keep studying and try again."}`;
+
+  const list=$("reviewList"); list.innerHTML="";
+  if(missed.length===0){
+    $("reviewH").style.display="none";
+    const p=document.createElement("div");
+    p.className="perfect";
+    p.textContent="Perfect score — you answered every question correctly!";
+    list.appendChild(p);
+  } else {
+    $("reviewH").style.display="block";
+    $("reviewH").textContent = `Questions you missed (${missed.length})`;
+    missed.forEach(m=>{
+      const yourText = (m.given===undefined) ? "No answer (skipped or timed out)" : m.q.choices[m.given];
+      const item=document.createElement("div");
+      item.className="review-item";
+      item.innerHTML=
+        `<div class="review-q">${m.q.q}</div>`+
+        `<div class="review-line"><span class="tag yours">Your answer:</span> ${yourText}</div>`+
+        `<div class="review-line"><span class="tag right">Correct:</span> ${m.q.choices[m.q.answer]}</div>`+
+        `<div class="review-exp">${m.q.explain}</div>`;
+      list.appendChild(item);
+    });
+  }
+  show("results");
+}
+
+/* ---------------- Result buttons ---------------- */
+$("retakeBtn").addEventListener("click",()=>startTest(current.key));
+$("chooseBtn").addEventListener("click",()=>{ clearInterval(current.timerId); show("home"); });
+
+/* ---------------- Init ---------------- */
+buildHome();
+show("home");
+</script>
+</body>
+</html>
